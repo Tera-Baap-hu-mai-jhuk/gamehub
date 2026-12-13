@@ -1,0 +1,90 @@
+// Verified puzzles (each generated with a uniqueness check against a full solution).
+export const PUZZLES = {
+  easy: [
+    {
+      puzzle: "028030540643205071901400006079000008000001050184050960062810005405000180810040620",
+      solution: "728136549643295871951478236579624318236981754184753962362817495495362187817549623",
+    },
+    {
+      puzzle: "000200793000809060597136020306782014000301087018004000604500000179603800205000170",
+      solution: "861245793423879561597136428356782914942351687718964352684517239179623845235498176",
+    },
+    {
+      puzzle: "402570600507690342006204507940180203000702050200409080020000034800900760050340800",
+      solution: "492573618517698342386214597945186273168732459273459186721865934834921765659347821",
+    },
+  ],
+  medium: [
+    {
+      puzzle: "460530009900670803807094000006410570040085000000007094000000030050720000190840000",
+      solution: "462538719915672843837194625326419578749385162581267394278951436654723981193846257",
+    },
+    {
+      puzzle: "043600800007409001010007040009001000800002100162003097700100024600034700001070060",
+      solution: "943615872587429631216387945359741286874962153162853497738196524695234718421578369",
+    },
+    {
+      puzzle: "540007001100062000090085603605000000000800090021600004809540237000018060260700000",
+      solution: "546397821138462975792185643685974312473821596921653784819546237357218469264739158",
+    },
+  ],
+  hard: [
+    {
+      puzzle: "003586040000000700000301500300007010708000009021050370900060025000000000050003060",
+      solution: "173586942586492731249371586395827614768134259421659378934768125617245893852913467",
+    },
+    {
+      puzzle: "640000000000000071709013420050000900060004007920700000000060000000048005290050630",
+      solution: "641872359532496871789513426857631942163924587924785163475369218316248795298157634",
+    },
+    {
+      puzzle: "000603805352900000000000900601000040000700000800410203000050400460100509007200000",
+      solution: "149623875352978614786541932621395748934782156875416293213859467468137529597264381",
+    },
+  ],
+};
+
+const parse = (s) => s.split("").map(Number);
+
+export function newPuzzle(difficulty = "easy", rng = Math.random) {
+  const pool = PUZZLES[difficulty] || PUZZLES.easy;
+  const pick = pool[Math.floor(rng() * pool.length)];
+  const puzzle = parse(pick.puzzle);
+  return {
+    puzzle,
+    solution: parse(pick.solution),
+    given: puzzle.map((v) => v !== 0),
+  };
+}
+
+export function peers(index) {
+  const r = Math.floor(index / 9);
+  const c = index % 9;
+  const out = new Set();
+  for (let k = 0; k < 9; k++) {
+    out.add(r * 9 + k);
+    out.add(k * 9 + c);
+  }
+  const br = Math.floor(r / 3) * 3;
+  const bc = Math.floor(c / 3) * 3;
+  for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) out.add((br + dr) * 9 + bc + dc);
+  out.delete(index);
+  return out;
+}
+
+const PEERS = Array.from({ length: 81 }, (_, i) => peers(i));
+
+export function conflicts(board, index) {
+  const v = board[index];
+  if (!v) return false;
+  for (const p of PEERS[index]) if (board[p] === v) return true;
+  return false;
+}
+
+export function isComplete(board) {
+  return board.every((v, i) => v !== 0 && !conflicts(board, i));
+}
+
+export function filledCount(board) {
+  return board.filter((v) => v !== 0).length;
+}
